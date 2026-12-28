@@ -217,6 +217,14 @@ def regenerate(sync, xml_path):
 	if added:   sync.auto.append("New exports: " + ", ".join(f"`{n}`" for n in added))
 	if removed: sync.attention.append("Removed exports, which breaks the ABI for apps using them: " + ", ".join(f"`{n}`" for n in removed))
 
+def update_readme(sync, new):
+	path = os.path.join(ROOT, "README.md")
+	text, count = re.subn(r"GIT_TAG release-\d+(\.\d+)+", f"GIT_TAG release-{new}", read(path))
+	if count == 0:
+		raise RuntimeError("found no `GIT_TAG release-X.Y.Z` to update")
+	write(path, text)
+	sync.auto.append(f"`README.md`'s example now uses `release-{new}`")
+
 def review_source(sync, src, old, new, diffs):
 	for title, paths, file_name in (("Loader source", LOADER_PATHS, "loader_source.diff"), ("Loader design doc", DOC_PATHS, "design_doc.diff")):
 		# A diff over a path that moved silently reports nothing, so check each one exists at both tags
@@ -278,6 +286,7 @@ def main():
 		# Generated trampolines must match the vendored headers, so only regenerate alongside them
 		if xml and updated: sync.step("Regenerating the exports from xr.xml", regenerate, sync, xml)
 		elif xml:           sync.problems.append("Didn't regenerate the exports, since the vendored headers weren't updated")
+		if updated:   sync.step("Updating the README's release tag",                 update_readme,    sync, new)
 		if changelog: sync.step("Reading the changelog",                         review_changelog, sync, changelog, old, new, args.diffs)
 	if src:           sync.step("Diffing upstream's loader between the releases", review_source,    sync, src, old, new, args.diffs)
 

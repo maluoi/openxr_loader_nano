@@ -111,7 +111,7 @@ jobs:
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -B "$BRANCH"
-          git add include src
+          git add include src README.md
           # Empty when every update step failed, but the PR still needs to exist to report why
           git commit --allow-empty -m "OpenXR SDK $VERSION" -m "Automated sync by tools/sync_upstream.py."
           git push --force origin "$BRANCH"

@@ -26,6 +26,8 @@ A GitHub Action (`upstream-sync.yml`) checks daily for a new OpenXR SDK release.
 2. Port the behavior changes the report lists, following its "Agent review prompt".
 3. `tools/ci_check.sh <OpenXR-SDK-Source checkout at the new release>` builds every platform it can and runs upstream's `loader_test` and the probe differential.
 
+Merging a new SDK version to `main` publishes it: `release.yml` runs when `openxr.h` changes, and creates the `release-X.Y.Z` tag and GitHub release if they don't exist. Loader-only releases between SDK versions, like `release-1.1.65.1`, are tagged by hand.
+
 ## Coding Guidelines
 
 Before writing code, make it clear to the user what code you're working on, and that you're going to work on code. This is especially important if the user has not asked for code.

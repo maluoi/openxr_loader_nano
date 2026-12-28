@@ -1,0 +1,48 @@
+# Tags and publishes a release when main moves to a new OpenXR SDK version,
+# usually by merging a PR from upstream-sync.yml. The version comes from the
+# vendored openxr.h. Loader-only releases, like release-1.1.65.1, are by hand.
+
+name: Release
+
+on:
+  push:
+    branches: [main]
+    paths: [include/openxr/openxr.h]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Tag and release a new SDK version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(sed -nE 's/^#define XR_CURRENT_API_VERSION XR_MAKE_VERSION\(([0-9]+), *([0-9]+), *([0-9]+)\).*/\1.\2.\3/p' include/openxr/openxr.h)
+          if [ -z "$version" ]; then
+            echo "::error::No version found in include/openxr/openxr.h"
+            exit 1
+          fi
+          tag="release-$version"
+
+          if gh release view "$tag" > /dev/null 2>&1; then
+            echo "$tag is already released"
+            exit 0
+          fi
+          # The tag can already exist if it was pushed by hand, or an earlier run failed after pushing it
+          if [ -z "$(git ls-remote --tags origin "refs/tags/$tag")" ]; then
+            git config user.name  "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git tag -a "$tag" -m "$tag"
+            git push origin "refs/tags/$tag"
+          fi
+          gh release create "$tag" --verify-tag --title "$version" \
+            --notes "Tracks [OpenXR SDK $version](https://github.com/KhronosGroup/OpenXR-SDK/releases/tag/$tag)."
