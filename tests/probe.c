@@ -42,11 +42,12 @@ static void print_exts(const char* label, const char* layer) {
 	printf("%s: %s count=%u\n", label, result_str(r), count);
 	if (XR_FAILED(r) || count == 0) return;
 
-	XrExtensionProperties* props = calloc(count, sizeof(XrExtensionProperties));
-	for (uint32_t i = 0; i < count; i++) props[i].type = XR_TYPE_EXTENSION_PROPERTIES;
+	XrBaseOutStructure     chained = {0};
+	XrExtensionProperties* props   = calloc(count, sizeof(XrExtensionProperties));
+	for (uint32_t i = 0; i < count; i++) props[i] = (XrExtensionProperties){ .type = XR_TYPE_EXTENSION_PROPERTIES, .next = &chained };
 	r = xrEnumerateInstanceExtensionProperties(layer, count, &count, props);
 	qsort(props, count, sizeof(XrExtensionProperties), cmp_ext);
-	for (uint32_t i = 0; i < count; i++) printf("  %s v%u\n", props[i].extensionName, props[i].extensionVersion);
+	for (uint32_t i = 0; i < count; i++) printf("  %s v%u next %s\n", props[i].extensionName, props[i].extensionVersion, props[i].next == &chained ? "kept" : "lost");
 
 	// Too small a buffer must report the needed size
 	uint32_t small = 0;

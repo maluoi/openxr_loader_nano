@@ -106,7 +106,6 @@ LD_LIBRARY_PATH=$PWD/../../../../linux-shared XDG_CONFIG_HOME=$PWD ./loader_test
 
 - Simplification: loader log messages don't carry debug_utils object names or session labels.
 - Bug fix: if the next-chain debug messenger can't be created, `xrCreateInstance` fails and cleans up, instead of leaving an orphaned instance active that blocks every later `xrCreateInstance`.
-- Bug fix: `xrEnumerateInstanceExtensionProperties` keeps the application's `next` pointers instead of overwriting them.
 - Robustness: a trampoline for a core function the runtime didn't provide returns `XR_ERROR_FUNCTION_UNSUPPORTED` instead of calling NULL.
 - Robustness: an API layer whose negotiation returns a NULL `createApiLayerInstance` is skipped with `XR_ERROR_FILE_CONTENTS_INVALID`. Upstream calls it and crashes, as with its own `badnegotiate_invalid_interface` and `invalid_api` test layers.
 - Simplification: no verbose "Entering loader trampoline" style logging.
